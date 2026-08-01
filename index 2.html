@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我们的恋爱小问卷</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#59434a;background:linear-gradient(135deg,#fff5f7,#ffe8ee,#fff6ee);padding:16px 12px 48px}
+.wrap{max-width:760px;margin:auto}
+.hero,.intro,.card,.result{background:rgba(255,255,255,.96);border:1px solid #f5d7df;border-radius:22px;box-shadow:0 10px 28px rgba(199,91,122,.12)}
+.hero{text-align:center;padding:34px 20px;margin-bottom:16px}
+h1{margin:10px 0;font-size:34px;background:linear-gradient(90deg,#ff5d86,#ff9878,#de61a0);-webkit-background-clip:text;color:transparent}
+.tag{display:inline-block;padding:6px 12px;border-radius:999px;background:#fff0f4;color:#e4587f;font-size:13px;font-weight:700}
+.hero p,.intro p{color:#826f75}
+.intro{padding:20px;margin-bottom:16px}
+.card{padding:20px;margin-bottom:15px}
+label{display:block;font-weight:700;line-height:1.6;margin-bottom:10px}
+.req{color:#e60023}
+textarea{width:100%;min-height:116px;resize:vertical;border:1px solid #efd4dc;background:#fffafb;border-radius:13px;padding:13px 14px;font-size:15px;outline:none}
+textarea:focus{border-color:#ed8ca4;box-shadow:0 0 0 4px rgba(237,140,164,.13)}
+button{width:100%;border:0;border-radius:16px;padding:15px;background:linear-gradient(90deg,#ff6389,#ff987b);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
+.secondary{background:#fff;color:#df5b80;border:1px solid #efb4c4}
+.result{display:none;padding:20px;margin-top:18px}
+.result.show{display:block}
+.answerBox{white-space:pre-wrap;background:#fff8fa;border:1px solid #f1d8df;border-radius:14px;padding:15px;max-height:420px;overflow:auto;font-size:14px;line-height:1.7}
+.note{text-align:center;color:#9a7882;font-size:13px;margin-top:12px}
+@media(max-width:480px){h1{font-size:29px}.card{padding:17px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><span class="tag">🌹 情侣专属</span><h1>我们的恋爱小问卷</h1><p>认真写下每一个答案，也许会更懂彼此一点点。</p></div>
+  <div class="intro"><p>这不是考试，也没有标准答案。请按照自己真实的想法回答。提交后可以复制或下载答案，再发送给对方查看。</p></div>
+
+  <form id="form">
+    <div id="questions"></div>
+    <button type="submit">完成并查看答案 ♥</button>
+  </form>
+
+  <section id="result" class="result">
+    <h2>你的问卷答案 💌</h2>
+    <div id="answerBox" class="answerBox"></div>
+    <button id="copyBtn" type="button">复制全部答案</button>
+    <button id="downloadBtn" class="secondary" type="button">下载答案文件</button>
+    <button id="editBtn" class="secondary" type="button">返回修改</button>
+    <p class="note">请把复制的文字或下载的文件发送给对方。</p>
+  </section>
+</div>
+
+<script>
+const questions=[
+"你觉得幸福的爱情应该是什么样子？",
+"你第一次对我心动是在什么时候？",
+"你最欣赏我身上的三个优点是什么？",
+"我做过哪件事情最让你感动？",
+"我说过哪句话最让你开心？",
+"哪一句话最容易让你难过或生气？",
+"如果我们异地，你最担心什么？",
+"你最喜欢我们平时怎样相处？",
+"你希望我以后可以为你改变什么？",
+"你最期待我们未来一起完成哪件事？",
+"你心里一直没有告诉我的顾虑是什么？",
+"每次吵架后，你最希望我怎么做？",
+"如果只能送你一样礼物，你最希望是什么？为什么？",
+"在感情里，你绝对不能接受的底线是什么？",
+"如果重新认识一次，你还会选择我吗？为什么？"
+];
+
+const container=document.getElementById("questions");
+questions.forEach((q,i)=>{
+ const card=document.createElement("div");
+ card.className="card";
+ card.innerHTML=`<label>${i+1}. ${q} <span class="req">*</span></label>
+ <textarea name="q${i+1}" required placeholder="请认真写下你的答案..."></textarea>`;
+ container.appendChild(card);
+});
+
+let finalText="";
+const form=document.getElementById("form");
+const result=document.getElementById("result");
+const answerBox=document.getElementById("answerBox");
+
+form.addEventListener("submit",e=>{
+ e.preventDefault();
+ if(!form.reportValidity()) return;
+ const data=new FormData(form);
+ const lines=["《我们的恋爱小问卷》","填写时间："+new Date().toLocaleString(),""];
+
+ questions.forEach((q,i)=>{
+   lines.push(`${i+1}. ${q}`);
+   lines.push(data.get(`q${i+1}`)||"");
+   lines.push("");
+ });
+
+ finalText=lines.join("\n");
+ answerBox.textContent=finalText;
+ form.style.display="none";
+ result.classList.add("show");
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+
+document.getElementById("copyBtn").onclick=async function(){
+ try{
+   await navigator.clipboard.writeText(finalText);
+   this.textContent="已复制 ✓";
+   setTimeout(()=>this.textContent="复制全部答案",1600);
+ }catch(e){
+   alert("复制失败，请长按答案内容手动复制。");
+ }
+};
+
+document.getElementById("downloadBtn").onclick=function(){
+ const blob=new Blob([finalText],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="情侣问卷答案.txt";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ URL.revokeObjectURL(url);
+};
+
+document.getElementById("editBtn").onclick=function(){
+ result.classList.remove("show");
+ form.style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+</script>
+</body>
+</html>
